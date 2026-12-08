@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import {
@@ -21,8 +22,30 @@ import type {
   StudentRecord,
 } from './src/types.ts';
 
-const PORT = 3000;
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const PORT = Number(process.env.PORT) || 3000;
+
+function resolveWritableDataDir(): string {
+  const candidates = [
+    process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : null,
+    path.resolve(process.cwd(), 'data'),
+    path.resolve(os.tmpdir(), 'sisco-media-school-data'),
+  ].filter((d): d is string => Boolean(d));
+
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const probe = path.resolve(dir, '.write-probe');
+      fs.writeFileSync(probe, 'ok', 'utf8');
+      fs.unlinkSync(probe);
+      return dir;
+    } catch {
+      // Try next writable directory
+    }
+  }
+  return path.resolve(os.tmpdir(), 'sisco-media-school-data');
+}
+
+const DATA_DIR = resolveWritableDataDir();
 const STORE_PATH = path.resolve(DATA_DIR, 'store.json');
 const UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads');
 
@@ -294,8 +317,13 @@ function requireStudent(req: AuthenticatedRequest, res: Response, next: NextFunc
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '8mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
 
   // ==========================================
   // SEO: robots.txt and sitemap.xml
@@ -1444,11 +1472,20 @@ async function startServer() {
     res.json({ settings: db.settings });
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
   // ==========================================
   // VITE / STATIC SERVING
   // ==========================================
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const distIndex = path.resolve(distDir, 'index.html');
+  const isDevMode = process.argv.includes('--dev') || process.env.npm_lifecycle_event === 'dev';
+  const serveBuiltAssets =
+    !isDevMode && (process.env.NODE_ENV === 'production' || fs.existsSync(distIndex));
+
+  if (!serveBuiltAssets) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -1456,15 +1493,18 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
+      if (fs.existsSync(distIndex)) {
+        res.sendFile(distIndex);
+      } else {
+        res.status(503).send('Application bundle not built. Run npm run build first.');
+      }
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`SISCO MEDIA SCHOOL server running on http://localhost:${PORT}`);
+    console.log(`SISCO MEDIA SCHOOL server running on http://0.0.0.0:${PORT}`);
   });
 }
 
