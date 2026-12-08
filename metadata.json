@@ -1,0 +1,6 @@
+{
+  "name": "SISCO MEDIA SCHOOL",
+  "description": "Where Creativity Meets AI. Creative media, digital marketing, multimedia, and AI education academy under SISCO Institute with campuses in Calicut and Perinthalmanna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
