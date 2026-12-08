@@ -9,7 +9,7 @@ import {
   Phone,
   TrendingUp,
 } from 'lucide-react';
-import { useRouter, useSeoMeta } from '../lib/router.tsx';
+import { SpaLink, useSeoMeta } from '../lib/router.tsx';
 import { SmartImage } from '../components/SmartImage.tsx';
 import { EnquiryForm } from '../components/EnquiryForm.tsx';
 import type { Course, Project, SiteSettings } from '../types.ts';
@@ -89,7 +89,6 @@ const CAREER_TRACKS = [
 ];
 
 export function HomePage({ settings, courses, projects }: HomePageProps) {
-  const { navigate } = useRouter();
   useSeoMeta(
     'SISCO MEDIA SCHOOL – Where Creativity Meets AI',
     'Build your future in AI, Digital Marketing, Multimedia and Creative Technology at SISCO MEDIA SCHOOL under SISCO Institute in Calicut and Perinthalmanna.'
@@ -125,28 +124,25 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/courses')}
+                <SpaLink
+                  to="/courses"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                 >
                   <span>Explore Courses</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/portal/register')}
+                </SpaLink>
+                <SpaLink
+                  to="/portal/register"
                   className="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#07152F] hover:bg-slate-800 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   Apply Now
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/contact')}
+                </SpaLink>
+                <SpaLink
+                  to="/contact"
                   className="inline-flex items-center justify-center px-5 py-3 rounded-lg border border-slate-300 text-[#07152F] hover:bg-slate-50 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   Contact Us
-                </button>
+                </SpaLink>
               </div>
             </motion.div>
 
@@ -162,6 +158,7 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                   alt="SISCO MEDIA SCHOOL creative media and AI production studio"
                   title="SISCO Creative & AI Studio"
                   aspectClass="aspect-[16/10] lg:h-full"
+                  priority
                 />
               </div>
             </motion.div>
@@ -219,14 +216,13 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                 </div>
               </div>
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/about')}
+                <SpaLink
+                  to="/about"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
                 >
                   <span>Explore Our Academy & Campuses</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                </SpaLink>
               </div>
             </div>
           </div>
@@ -243,14 +239,13 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                 Industry-Focused Courses & Diploma Tracks
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/courses')}
+            <SpaLink
+              to="/courses"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8] whitespace-nowrap shrink-0"
             >
               <span>View All {courses.length} Courses</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </SpaLink>
           </div>
 
           {featuredCourse && (
@@ -277,22 +272,18 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                 </p>
               </div>
               <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(`/contact?course=${encodeURIComponent(featuredCourse.title)}`)
-                  }
-                  className="w-full py-3 px-5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                <SpaLink
+                  to={`/contact?course=${encodeURIComponent(featuredCourse.title)}`}
+                  className="w-full py-3 px-5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors whitespace-nowrap text-center block"
                 >
                   Enquire Now
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/courses')}
-                  className="w-full py-3 px-5 rounded-lg border border-slate-600 hover:bg-white/10 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                </SpaLink>
+                <SpaLink
+                  to="/courses"
+                  className="w-full py-3 px-5 rounded-lg border border-slate-600 hover:bg-white/10 text-white text-sm font-semibold transition-colors whitespace-nowrap text-center block"
                 >
                   View Full Curriculum
-                </button>
+                </SpaLink>
               </div>
             </div>
           )}
@@ -317,20 +308,18 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                   </p>
                 </div>
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/courses')}
-                    className="flex-1 py-2 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-[#07152F] hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  <SpaLink
+                    to="/courses"
+                    className="flex-1 py-2 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-[#07152F] hover:bg-slate-50 transition-colors whitespace-nowrap text-center"
                   >
                     Learn More
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/contact?course=${encodeURIComponent(course.title)}`)}
-                    className="flex-1 py-2 px-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                  </SpaLink>
+                  <SpaLink
+                    to={`/contact?course=${encodeURIComponent(course.title)}`}
+                    className="flex-1 py-2 px-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors whitespace-nowrap text-center"
                   >
                     Enquire Now
-                  </button>
+                  </SpaLink>
                 </div>
               </article>
             ))}
@@ -373,23 +362,21 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                 Recent Studio Works & Creative Capstones
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/projects')}
+            <SpaLink
+              to="/projects"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8] whitespace-nowrap shrink-0"
             >
               <span>Browse All Projects</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </SpaLink>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {showcaseProjects.map((project) => (
-              <button
+              <SpaLink
                 key={project.id}
-                type="button"
-                onClick={() => navigate(`/projects/${project.slug}`)}
-                className="text-left rounded-xl border border-slate-200 overflow-hidden bg-white hover:border-slate-300 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                to={`/projects/${project.slug}`}
+                className="block text-left rounded-xl border border-slate-200 overflow-hidden bg-white hover:border-slate-300 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <SmartImage
                   src={project.imageUrl}
@@ -408,7 +395,7 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                   </h3>
                   <p className="text-sm text-slate-600 line-clamp-2">{project.summary}</p>
                 </div>
-              </button>
+              </SpaLink>
             ))}
           </div>
         </div>
@@ -473,17 +460,16 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
                   <p className="text-xs text-slate-400 mt-1">{item.focus}</p>
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={() => navigate('/courses')}
+              <SpaLink
+                to="/courses"
                 className="rounded-lg border border-blue-500/40 bg-[#2563EB]/20 hover:bg-[#2563EB]/30 px-4 py-3.5 text-left transition-colors flex items-center justify-between"
               >
                 <div>
                   <p className="text-sm font-semibold text-white">Explore Curricula</p>
-                  <p className="text-xs text-blue-200 mt-0.5">All 9 academy tracks</p>
+                  <p className="text-xs text-blue-200 mt-0.5">All {courses.length} academy tracks</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-blue-200" aria-hidden="true" />
-              </button>
+              </SpaLink>
             </div>
           </div>
         </div>
@@ -536,20 +522,18 @@ export function HomePage({ settings, courses, projects }: HomePageProps) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('/portal/register')}
+            <SpaLink
+              to="/portal/register"
               className="px-6 py-3 rounded-lg bg-white text-[#07152F] hover:bg-blue-50 text-sm font-semibold transition-colors whitespace-nowrap"
             >
               Student Registration
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/contact')}
+            </SpaLink>
+            <SpaLink
+              to="/contact"
               className="px-6 py-3 rounded-lg border border-white/40 text-white hover:bg-white/10 text-sm font-semibold transition-colors whitespace-nowrap"
             >
               Book Campus Counseling
-            </button>
+            </SpaLink>
           </div>
         </div>
       </section>

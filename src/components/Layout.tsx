@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Menu, X, ArrowUpRight, Phone } from 'lucide-react';
-import { useRouter } from '../lib/router.tsx';
+import { SpaLink, useRouter } from '../lib/router.tsx';
 import { useAuth } from '../lib/auth.tsx';
 import type { SiteSettings } from '../types.ts';
 
@@ -22,10 +22,7 @@ export function Layout({ children, settings }: LayoutProps) {
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleNav = (href: string) => {
-    setMobileOpen(false);
-    navigate(href);
-  };
+  const closeMobile = () => setMobileOpen(false);
 
   const portalLabel = user
     ? user.role === 'admin'
@@ -41,18 +38,18 @@ export function Layout({ children, settings }: LayoutProps) {
   )}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#07152F]">
+    <div className="min-h-screen flex flex-col bg-white text-[#07152F] overflow-x-clip">
       {/* 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleNav('/')}
+          <SpaLink
+            to="/"
+            onClick={closeMobile}
             className="font-display text-base sm:text-lg font-bold tracking-tight text-[#07152F] whitespace-nowrap shrink-0 hover:text-[#2563EB] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1 py-1"
           >
             SISCO MEDIA SCHOOL
-          </button>
+          </SpaLink>
 
           {/* Zone 2: 5 concise single-line nav links */}
           <nav
@@ -62,10 +59,9 @@ export function Layout({ children, settings }: LayoutProps) {
             {NAV_LINKS.map((item) => {
               const active = path === item.href || path.startsWith(`${item.href}/`);
               return (
-                <button
+                <SpaLink
                   key={item.href}
-                  type="button"
-                  onClick={() => handleNav(item.href)}
+                  to={item.href}
                   className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-t ${
                     active
                       ? 'border-[#2563EB] text-[#07152F] font-semibold'
@@ -73,20 +69,19 @@ export function Layout({ children, settings }: LayoutProps) {
                   }`}
                 >
                   {item.label}
-                </button>
+                </SpaLink>
               );
             })}
           </nav>
 
           {/* Zone 3: Single Primary Action */}
           <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleNav(portalTarget)}
+            <SpaLink
+              to={portalTarget}
               className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
             >
               {portalLabel}
-            </button>
+            </SpaLink>
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -101,38 +96,39 @@ export function Layout({ children, settings }: LayoutProps) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
-            <button
-              type="button"
-              onClick={() => handleNav('/')}
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1.5">
+            <SpaLink
+              to="/"
+              onClick={closeMobile}
               className="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-[#07152F] hover:bg-slate-50"
             >
               Home
-            </button>
+            </SpaLink>
             {NAV_LINKS.map((item) => (
-              <button
+              <SpaLink
                 key={item.href}
-                type="button"
-                onClick={() => handleNav(item.href)}
+                to={item.href}
+                onClick={closeMobile}
                 className="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#07152F]"
               >
                 {item.label}
-              </button>
+              </SpaLink>
             ))}
             <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => handleNav(portalTarget)}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2563EB] rounded-lg text-center"
+              <SpaLink
+                to={portalTarget}
+                onClick={closeMobile}
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2563EB] rounded-lg text-center block"
               >
                 {portalLabel}
-              </button>
+              </SpaLink>
               {user && (
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                    handleNav('/');
+                  onClick={async () => {
+                    closeMobile();
+                    await logout();
+                    navigate('/');
                   }}
                   className="w-full py-2.5 px-4 text-sm font-medium text-slate-700 border border-slate-200 rounded-lg"
                 >
@@ -177,49 +173,29 @@ export function Layout({ children, settings }: LayoutProps) {
               <p className="text-sm font-semibold text-white">Academy</p>
               <ul className="space-y-2.5 text-sm">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/about')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/about" className="hover:text-white transition-colors">
                     About Us
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/courses')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/courses" className="hover:text-white transition-colors">
                     Courses
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/projects')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/projects" className="hover:text-white transition-colors">
                     Student Projects
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/blog')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/blog" className="hover:text-white transition-colors">
                     Blog & Insights
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/contact')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/contact" className="hover:text-white transition-colors">
                     Contact & Admissions
-                  </button>
+                  </SpaLink>
                 </li>
               </ul>
             </div>
@@ -228,31 +204,22 @@ export function Layout({ children, settings }: LayoutProps) {
               <p className="text-sm font-semibold text-white">Portals</p>
               <ul className="space-y-2.5 text-sm">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/portal/login')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/portal/login" className="hover:text-white transition-colors">
                     Student Login
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/portal/register')}
-                    className="hover:text-white transition-colors"
-                  >
+                  <SpaLink to="/portal/register" className="hover:text-white transition-colors">
                     Student Registration
-                  </button>
+                  </SpaLink>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNav('/portal/login?role=admin')}
+                  <SpaLink
+                    to="/portal/login?role=admin"
                     className="hover:text-white transition-colors"
                   >
                     Admin Dashboard
-                  </button>
+                  </SpaLink>
                 </li>
               </ul>
             </div>

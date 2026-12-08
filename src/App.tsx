@@ -1,24 +1,50 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { RouterProvider, useRouter } from './lib/router.tsx';
 import { AuthProvider } from './lib/auth.tsx';
 import { ToastProvider } from './components/ToastProvider.tsx';
 import { Layout } from './components/Layout.tsx';
 import { HomePage } from './pages/HomePage.tsx';
-import { AboutPage } from './pages/AboutPage.tsx';
-import { CoursesPage } from './pages/CoursesPage.tsx';
-import { ProjectsPage } from './pages/ProjectsPage.tsx';
-import { BlogPage } from './pages/BlogPage.tsx';
-import { ContactPage } from './pages/ContactPage.tsx';
-import { PortalAuthPage } from './pages/PortalAuthPage.tsx';
-import { StudentDashboardPage } from './pages/StudentDashboardPage.tsx';
-import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
 import type { BlogPost, Course, Project, SiteSettings } from './types.ts';
+
+const AboutPage = lazy(() => import('./pages/AboutPage.tsx').then((m) => ({ default: m.AboutPage })));
+const CoursesPage = lazy(() =>
+  import('./pages/CoursesPage.tsx').then((m) => ({ default: m.CoursesPage }))
+);
+const ProjectsPage = lazy(() =>
+  import('./pages/ProjectsPage.tsx').then((m) => ({ default: m.ProjectsPage }))
+);
+const BlogPage = lazy(() => import('./pages/BlogPage.tsx').then((m) => ({ default: m.BlogPage })));
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage.tsx').then((m) => ({ default: m.ContactPage }))
+);
+const PortalAuthPage = lazy(() =>
+  import('./pages/PortalAuthPage.tsx').then((m) => ({ default: m.PortalAuthPage }))
+);
+const StudentDashboardPage = lazy(() =>
+  import('./pages/StudentDashboardPage.tsx').then((m) => ({ default: m.StudentDashboardPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage.tsx').then((m) => ({ default: m.AdminDashboardPage }))
+);
 
 interface PublicHomeData {
   settings: SiteSettings;
   courses: Course[];
   projects: Project[];
   blogs: BlogPost[];
+}
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-16 space-y-6">
+      <div className="h-8 w-64 bg-slate-200 rounded animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="h-44 rounded-xl bg-slate-100 border border-slate-200 animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function AppContent() {
@@ -81,8 +107,10 @@ function AppContent() {
     );
   }
 
+  const normalizedPath = path.length > 1 ? path.replace(/\/+$/, '') : path;
+
   const renderPage = () => {
-    if (path === '/' || path === '') {
+    if (normalizedPath === '/' || normalizedPath === '') {
       return (
         <HomePage
           settings={publicData.settings}
@@ -91,39 +119,39 @@ function AppContent() {
         />
       );
     }
-    if (path === '/about') {
+    if (normalizedPath === '/about') {
       return <AboutPage settings={publicData.settings} />;
     }
-    if (path === '/courses') {
+    if (normalizedPath === '/courses') {
       return <CoursesPage courses={publicData.courses} />;
     }
-    if (path === '/projects') {
+    if (normalizedPath === '/projects') {
       return <ProjectsPage projects={publicData.projects} />;
     }
-    if (path.startsWith('/projects/')) {
-      const slug = path.slice('/projects/'.length);
+    if (normalizedPath.startsWith('/projects/')) {
+      const slug = normalizedPath.slice('/projects/'.length);
       return <ProjectsPage projects={publicData.projects} slug={slug} />;
     }
-    if (path === '/blog') {
+    if (normalizedPath === '/blog') {
       return <BlogPage blogs={publicData.blogs} />;
     }
-    if (path.startsWith('/blog/')) {
-      const slug = path.slice('/blog/'.length);
+    if (normalizedPath.startsWith('/blog/')) {
+      const slug = normalizedPath.slice('/blog/'.length);
       return <BlogPage blogs={publicData.blogs} slug={slug} />;
     }
-    if (path === '/contact') {
+    if (normalizedPath === '/contact') {
       return <ContactPage settings={publicData.settings} courses={publicData.courses} />;
     }
-    if (path === '/portal/login') {
+    if (normalizedPath === '/portal/login') {
       return <PortalAuthPage mode="login" courses={publicData.courses} />;
     }
-    if (path === '/portal/register') {
+    if (normalizedPath === '/portal/register') {
       return <PortalAuthPage mode="register" courses={publicData.courses} />;
     }
-    if (path === '/student') {
+    if (normalizedPath === '/student') {
       return <StudentDashboardPage />;
     }
-    if (path === '/admin') {
+    if (normalizedPath === '/admin') {
       return <AdminDashboardPage onPublicDataChanged={loadPublicData} />;
     }
 
@@ -144,7 +172,11 @@ function AppContent() {
     );
   };
 
-  return <Layout settings={publicData.settings}>{renderPage()}</Layout>;
+  return (
+    <Layout settings={publicData.settings}>
+      <Suspense fallback={<RouteFallback />}>{renderPage()}</Suspense>
+    </Layout>
+  );
 }
 
 export default function App() {

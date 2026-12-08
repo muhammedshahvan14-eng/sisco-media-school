@@ -8,6 +8,7 @@ interface SmartImageProps {
   subtitle?: string;
   className?: string;
   aspectClass?: string;
+  priority?: boolean;
 }
 
 export function SmartImage({
@@ -17,6 +18,7 @@ export function SmartImage({
   subtitle,
   className = '',
   aspectClass = 'aspect-[4/3]',
+  priority = false,
 }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -57,7 +59,9 @@ export function SmartImage({
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchPriority={priority ? 'high' : 'auto'}
         onError={() => setFailed(true)}
         className="h-full w-full object-cover"
       />

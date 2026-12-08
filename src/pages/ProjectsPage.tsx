@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useRouter, useSeoMeta } from '../lib/router.tsx';
+import { SpaLink, useRouter, useSeoMeta } from '../lib/router.tsx';
 import { SmartImage } from '../components/SmartImage.tsx';
 import type { Project, ProjectCategory } from '../types.ts';
 
@@ -149,17 +149,16 @@ export function ProjectsPage({ projects, slug }: ProjectsPageProps) {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {related.map((item) => (
-                  <button
+                  <SpaLink
                     key={item.id}
-                    type="button"
-                    onClick={() => navigate(`/projects/${item.slug}`)}
-                    className="text-left rounded-xl border border-slate-200 p-4 hover:border-slate-300 transition-colors space-y-2"
+                    to={`/projects/${item.slug}`}
+                    className="block text-left rounded-xl border border-slate-200 p-4 hover:border-slate-300 transition-colors space-y-2"
                   >
                     <p className="text-xs text-slate-500">
                       {item.category} · {item.studentName}
                     </p>
                     <p className="font-display text-sm font-bold text-[#07152F]">{item.title}</p>
-                  </button>
+                  </SpaLink>
                 ))}
               </div>
             </div>
@@ -192,7 +191,7 @@ export function ProjectsPage({ projects, slug }: ProjectsPageProps) {
         <div
           role="tablist"
           aria-label="Filter student projects by category"
-          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/70 rounded-xl w-fit"
+          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/70 rounded-xl w-full sm:w-fit"
         >
           {CATEGORIES.map((cat) => (
             <button
@@ -228,10 +227,9 @@ export function ProjectsPage({ projects, slug }: ProjectsPageProps) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((project) => (
-              <button
+              <SpaLink
                 key={project.id}
-                type="button"
-                onClick={() => navigate(`/projects/${project.slug}`)}
+                to={`/projects/${project.slug}`}
                 className="text-left rounded-xl border border-slate-200 bg-white overflow-hidden hover:border-slate-300 transition-colors flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <div>
@@ -259,7 +257,7 @@ export function ProjectsPage({ projects, slug }: ProjectsPageProps) {
                   <span>View Case Study</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </div>
-              </button>
+              </SpaLink>
             ))}
           </div>
         )}

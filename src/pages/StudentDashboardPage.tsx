@@ -38,7 +38,7 @@ const MATERIAL_FILTERS: Array<'All' | MaterialCategory> = [
 ];
 
 export function StudentDashboardPage() {
-  const { user, authFetch, logout } = useAuth();
+  const { user, authReady, authFetch, logout } = useAuth();
   const { navigate } = useRouter();
   const { pushToast } = useToast();
 
@@ -75,12 +75,13 @@ export function StudentDashboardPage() {
   }, [authFetch, logout, navigate, pushToast]);
 
   useEffect(() => {
+    if (!authReady) return;
     if (!user || user.role !== 'student') {
       navigate('/portal/login');
       return;
     }
     loadDashboard();
-  }, [user, navigate, loadDashboard]);
+  }, [authReady, user, navigate, loadDashboard]);
 
   const handleDownload = async (materialId: string, fileName: string) => {
     setDownloadingId(materialId);
@@ -127,6 +128,19 @@ export function StudentDashboardPage() {
       pushToast('Could not mark notification as read.', 'error');
     }
   };
+
+  if (!authReady) {
+    return (
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-12 space-y-6">
+        <div className="h-8 w-64 bg-slate-200 rounded animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-28 rounded-xl bg-slate-100 border border-slate-200 animate-pulse" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (!user || user.role !== 'student') {
     return null;
@@ -211,8 +225,8 @@ export function StudentDashboardPage() {
 
               <button
                 type="button"
-                onClick={() => {
-                  logout();
+                onClick={async () => {
+                  await logout();
                   navigate('/');
                 }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors mt-2"
@@ -362,7 +376,7 @@ export function StudentDashboardPage() {
                 </div>
 
                 {tab === 'materials' && (
-                  <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl w-fit">
+                  <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl w-full sm:w-fit">
                     {MATERIAL_FILTERS.map((cat) => (
                       <button
                         key={cat}

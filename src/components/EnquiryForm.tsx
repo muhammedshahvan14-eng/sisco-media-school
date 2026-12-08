@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Send, Phone, CheckCircle2 } from 'lucide-react';
 import { useToast } from './ToastProvider.tsx';
 import type { Campus, Course } from '../types.ts';
@@ -26,6 +26,12 @@ export function EnquiryForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (defaultCourse) {
+      setCourse(defaultCourse);
+    }
+  }, [defaultCourse]);
 
   const whatsappDigits = whatsappNumber.replace(/\D/g, '');
   const whatsappLink = `https://wa.me/91${whatsappDigits}?text=${encodeURIComponent(

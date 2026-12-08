@@ -12,11 +12,16 @@ interface PortalAuthPageProps {
 
 export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
   const { navigate, queryParams } = useRouter();
-  const { setSession } = useAuth();
+  const { user, setSession } = useAuth();
   const { pushToast } = useToast();
 
-  const initialRole = queryParams.get('role') === 'admin' ? 'admin' : 'student';
-  const [loginRole, setLoginRole] = useState<'student' | 'admin'>(initialRole);
+  const roleParam = queryParams.get('role') === 'admin' ? 'admin' : 'student';
+  const [loginRole, setLoginRole] = useState<'student' | 'admin'>(roleParam);
+
+  useEffect(() => {
+    setLoginRole(roleParam);
+    setError(null);
+  }, [roleParam, mode]);
 
   useSeoMeta(
     mode === 'register'
@@ -73,7 +78,11 @@ export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
     try {
       const res = await fetch('/api/auth/student-login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({ identifier: identifier.trim(), password: studentPassword }),
       });
       const data = await res.json();
@@ -101,7 +110,11 @@ export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
     try {
       const res = await fetch('/api/auth/student-register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: email.trim(),
@@ -137,7 +150,11 @@ export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
     try {
       const res = await fetch('/api/auth/admin-claim', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
           fullName: adminName.trim(),
           email: adminEmail.trim(),
@@ -165,7 +182,11 @@ export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
     try {
       const res = await fetch('/api/auth/admin-login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
           email: adminEmail.trim(),
           password: adminPassword,
@@ -206,8 +227,23 @@ export function PortalAuthPage({ mode, courses }: PortalAuthPageProps) {
           </p>
         </div>
 
+        {user && (
+          <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="text-[#07152F]">
+              Signed in as <strong>{user.fullName}</strong> ({user.role})
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate(user.role === 'admin' ? '/admin' : '/student')}
+              className="px-3 py-1.5 rounded-lg bg-[#2563EB] text-white font-semibold hover:bg-[#1D4ED8] transition-colors"
+            >
+              Open {user.role === 'admin' ? 'Admin Console' : 'My Dashboard'}
+            </button>
+          </div>
+        )}
+
         {/* Mode Switcher */}
-        <div className="flex items-center justify-center gap-2 p-1 bg-slate-200/80 rounded-xl w-fit mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1 bg-slate-200/80 rounded-xl w-full sm:w-fit mx-auto">
           <button
             type="button"
             onClick={() => {
